@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindLine — Know where the lap time went | iRacing debrief & live coach</title>
+<meta name="description" content="MindLine compares your iRacing lap to a reference and hands you the corners that cost you the most. Deterministic debrief, free forever. Live overlay coming as Pro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pit:#101418;
+  --carbon:#1a2026;
+  --carbon-2:#212a32;
+  --line:#2c3640;
+  --chalk:#e8ecef;
+  --slate:#8a96a3;
+  --brake:#ff4d3d;
+  --throttle:#38d07e;
+  --delta:#5aa9ff;
+  --maxw:1080px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--pit);
+  color:var(--chalk);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--delta);color:var(--pit)}
+a{color:var(--delta);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--delta);outline-offset:3px;border-radius:2px}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* ---------- nav ---------- */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0;border-bottom:1px solid var(--line);
+}
+.logo{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:15px;color:var(--chalk);letter-spacing:.08em}
+.logo b{color:var(--throttle);font-weight:500}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{color:var(--slate);font-size:14px}
+.nav-links a:hover{color:var(--chalk);text-decoration:none}
+.btn{
+  display:inline-block;font-weight:600;font-size:15px;
+  padding:12px 22px;border-radius:6px;border:1px solid transparent;
+  transition:transform .12s ease, background .12s ease;
+}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-dl{background:var(--throttle);color:#06130c}
+.btn-dl:hover{background:#4adf8e}
+.btn-ghost{border-color:var(--line);color:var(--chalk)}
+.btn-ghost:hover{border-color:var(--slate)}
+.btn-sm{padding:8px 16px;font-size:14px}
+
+/* ---------- hero ---------- */
+.hero{padding:72px 0 64px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;color:var(--slate);text-transform:uppercase;margin-bottom:18px}
+h1{
+  font-family:"Archivo",sans-serif;font-weight:900;
+  font-size:clamp(38px,4.6vw,56px);line-height:1.04;letter-spacing:-.015em;
+  margin-bottom:20px;
+}
+h1 .accent{color:var(--throttle)}
+.sub{color:var(--slate);font-size:17px;max-width:46ch;margin-bottom:28px}
+.sub b{color:var(--chalk);font-weight:600}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.hero-note{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--slate)}
+.hero-note .dot{color:var(--throttle)}
+
+/* ---------- telemetry card (signature) ---------- */
+.tele{
+  background:var(--carbon);border:1px solid var(--line);border-radius:10px;
+  padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+.tele-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.tele-title{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--slate);letter-spacing:.1em}
+.legend{display:flex;gap:14px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--slate)}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.legend .you i{background:var(--delta)}
+.legend .ref i{background:var(--throttle)}
+.tele svg{display:block;width:100%;height:auto}
+.verdicts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chip{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;
+  background:var(--carbon-2);border:1px solid var(--line);border-radius:5px;
+  padding:7px 11px;color:var(--chalk);
+}
+.chip .loss{color:var(--brake)}
+.chip .gain{color:var(--throttle)}
+.trace-you,.trace-ref{
+  fill:none;stroke-width:2.2;
+  stroke-dasharray:1400;stroke-dashoffset:1400;
+  animation:draw 2.2s ease-out forwards;
+}
+.trace-you{stroke:var(--delta)}
+.trace-ref{stroke:var(--throttle);animation-delay:.25s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .trace-you,.trace-ref{animation:none;stroke-dashoffset:0}
+  .btn{transition:none}
+}
+
+/* ---------- sections ---------- */
+.section{padding:72px 0;border-top:1px solid var(--line)}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--slate);margin-bottom:14px}
+h2{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(26px,3vw,34px);letter-spacing:-.01em;margin-bottom:14px}
+.section-intro{color:var(--slate);max-width:60ch;margin-bottom:40px}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:var(--carbon);border:1px solid var(--line);border-radius:10px;padding:24px}
+.step .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--throttle);letter-spacing:.15em;margin-bottom:12px;display:block}
+.step h3{font-family:"Archivo",sans-serif;font-weight:700;font-size:18px;margin-bottom:8px}
+.step p{color:var(--slate);font-size:15px}
+.step p b{color:var(--chalk);font-weight:600}
+
+/* debrief features */
+.feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.feat{
+  display:flex;gap:14px;align-items:flex-start;
+  background:var(--carbon);border:1px solid var(--line);border-radius:8px;padding:18px;
+}
+.feat .tag{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;white-space:nowrap;
+  color:var(--throttle);border:1px solid rgba(56,208,126,.35);border-radius:4px;padding:3px 7px;margin-top:2px;
+}
+.feat p{font-size:15px;color:var(--slate)}
+.feat p b{color:var(--chalk);font-weight:600}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.plan{background:var(--carbon);border:1px solid var(--line);border-radius:12px;padding:30px;display:flex;flex-direction:column}
+.plan.pro{border-color:rgba(255,77,61,.45)}
+.plan .name{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.plan.free .name{color:var(--throttle)}
+.plan.pro .name{color:var(--brake)}
+.price{font-family:"Archivo",sans-serif;font-weight:900;font-size:42px;letter-spacing:-.02em}
+.price small{font-family:"IBM Plex Sans",sans-serif;font-weight:400;font-size:15px;color:var(--slate)}
+.plan .tagline{color:var(--slate);font-size:15px;margin:6px 0 22px}
+.plan ul{list-style:none;margin-bottom:26px;flex-grow:1}
+.plan li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;color:var(--chalk)}
+.plan li:first-child{border-top:none}
+.plan li span{color:var(--slate)}
+.plan .mark{font-family:"IBM Plex Mono",monospace;margin-right:10px}
+.plan.free .mark{color:var(--throttle)}
+.plan.pro .mark{color:var(--brake)}
+.soon{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;
+  color:var(--brake);border:1px solid rgba(255,77,61,.4);border-radius:4px;
+  padding:3px 8px;margin-left:10px;vertical-align:middle;
+}
+.btn-pro{background:var(--brake);color:#170605}
+.btn-pro:hover{background:#ff6a5c}
+.plan .fine{font-size:13px;color:var(--slate);margin-top:14px}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.trust .t{border-left:2px solid var(--line);padding-left:18px}
+.trust h3{font-family:"Archivo",sans-serif;font-size:17px;font-weight:700;margin-bottom:8px}
+.trust p{font-size:15px;color:var(--slate)}
+.trust p b{color:var(--chalk);font-weight:600}
+
+/* faq */
+.faq{max-width:760px}
+.faq details{border-top:1px solid var(--line);padding:18px 0}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{
+  cursor:pointer;font-weight:600;font-size:16px;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:"IBM Plex Mono",monospace;color:var(--slate);font-size:18px}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--slate);font-size:15px;margin-top:12px;max-width:64ch}
+.faq details p b{color:var(--chalk);font-weight:600}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.foot p{font-size:13px;color:var(--slate)}
+.foot .links{display:flex;gap:22px;font-size:14px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-top:48px;gap:40px}
+  .steps,.trust{grid-template-columns:1fr}
+  .feat-grid,.plans{grid-template-columns:1fr}
+  .nav-links a:not(.btn){display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="nav" aria-label="Main">
+    <span class="logo">MIND<b>LINE</b></span>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#debrief">The debrief</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-dl btn-sm" href="#pricing">Download free</a>
+    </div>
+  </nav>
+</div>
+
+<header class="wrap hero">
+  <div>
+    <p class="eyebrow">iRacing · debrief &amp; live coach</p>
+    <h1>Know where the <span class="accent">lap&nbsp;time</span> went.</h1>
+    <p class="sub">MindLine compares your lap to a reference — your teammate's ghost, a Garage&nbsp;61 export, or your own best — and hands you the corners that cost you the most. <b>Every number is computed from your telemetry. Nothing is invented.</b></p>
+    <div class="cta-row">
+      <a class="btn btn-dl" href="#pricing">Download the debrief — free</a>
+      <a class="btn btn-ghost" href="#pricing">See MindLine Pro</a>
+    </div>
+    <p class="hero-note"><span class="dot">●</span> Windows · iRacing · your laps never leave your PC</p>
+  </div>
+
+  <div class="tele" aria-label="Illustration: speed trace, your lap versus reference">
+    <div class="tele-head">
+      <span class="tele-title">SPEED / DISTANCE — T3</span>
+      <div class="legend">
+        <span class="you"><i></i>YOU</span>
+        <span class="ref"><i></i>REF</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 620 240" role="img" aria-hidden="true">
+      <!-- grid -->
+      <g stroke="#232c34" stroke-width="1">
+        <line x1="0" y1="60" x2="620" y2="60"/>
+        <line x1="0" y1="120" x2="620" y2="120"/>
+        <line x1="0" y1="180" x2="620" y2="180"/>
+        <line x1="155" y1="0" x2="155" y2="240"/>
+        <line x1="310" y1="0" x2="310" y2="240"/>
+        <line x1="465" y1="0" x2="465" y2="240"/>
+      </g>
+      <!-- braking zone marker -->
+      <rect x="205" y="0" width="120" height="240" fill="#ff4d3d" opacity="0.06"/>
+      <line x1="205" y1="0" x2="205" y2="240" stroke="#ff4d3d" stroke-width="1" stroke-dasharray="4 5" opacity="0.5"/>
+      <text x="212" y="20" font-family="IBM Plex Mono, monospace" font-size="11" fill="#ff4d3d" opacity="0.9">BRAKE</text>
+      <!-- reference trace (earlier brake, higher vmin, earlier throttle) -->
+      <path class="trace-ref" d="M0,52 C60,48 130,46 195,52 C240,58 268,96 300,132 C318,152 340,158 368,148 C420,128 500,84 620,58"/>
+      <!-- your trace (later brake, deeper, lower vmin, later back to power) -->
+      <path class="trace-you" d="M0,55 C60,51 140,48 215,50 C258,52 285,104 316,150 C334,176 356,182 382,170 C436,146 520,96 620,66"/>
+      <!-- vmin markers -->
+      <circle cx="368" cy="148" r="4" fill="#38d07e"/>
+      <circle cx="382" cy="170" r="4" fill="#5aa9ff"/>
+      <text x="394" y="186" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8a96a3">Vmin 118 · ref 124</text>
+    </svg>
+    <div class="verdicts">
+      <span class="chip">T3 · brake <span class="loss">4&nbsp;m late</span> · <span class="loss">−0.18&nbsp;s</span></span>
+      <span class="chip">T7 · coasting <span class="loss">0.6&nbsp;s</span></span>
+      <span class="chip">T11 · apex speed <span class="gain">on target</span></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="section" id="how">
+    <div class="wrap">
+      <p class="kicker">How it works</p>
+      <h2>Drive. Import. Fix three corners.</h2>
+      <p class="section-intro">No cloud account, no upload queue. The debrief runs on your machine, on your files.</p>
+      <div class="steps">
+        <div class="step">
+          <span class="n mono">STEP 1</span>
+          <h3>Drive your session</h3>
+          <p>Run practice or a race in iRacing as usual. MindLine reads the <b>.ibt telemetry</b> iRacing already records.</p>
+        </div>
+        <div class="step">
+          <span class="n mono">STEP 2</span>
+          <h3>Pick a reference</h3>
+          <p>Your teammate's <b>ghost (.blap)</b>, a <b>Garage&nbsp;61 CSV</b>, or your own best lap. You choose who you chase.</p>
+        </div>
+        <div class="step">
+          <span class="n mono">STEP 3</span>
+          <h3>Get the verdict</h3>
+          <p>The debrief ranks your <b>biggest time losses corner by corner</b> — and turns the top ones into a plan for the next session.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="debrief">
+    <div class="wrap">
+      <p class="kicker">The free debrief</p>
+      <h2>An engineer's debrief, not a dashboard.</h2>
+      <p class="section-intro">Most tools show you charts and leave the diagnosis to you. MindLine does the diagnosis — then shows the chart that proves it.</p>
+      <div class="feat-grid">
+        <div class="feat"><span class="tag">TOP LOSSES</span><p><b>Ranked time loss per corner</b>, measured by distance against your reference — so you spend the next run where it pays.</p></div>
+        <div class="feat"><span class="tag">BRAKING</span><p><b>Braking point and peak pressure vs reference</b> — earlier, later, harder, softer, in meters and percent.</p></div>
+        <div class="feat"><span class="tag">VMIN</span><p><b>Minimum corner speed per turn</b>, stamped with the reference it was compared against.</p></div>
+        <div class="feat"><span class="tag">COASTING</span><p><b>Time off both pedals</b> — the hidden loss most drivers never see — plus brake/throttle overlap.</p></div>
+        <div class="feat"><span class="tag">PLAN</span><p><b>Two or three objectives for the next session</b>, not twenty. The debrief pre-selects them for you.</p></div>
+        <div class="feat"><span class="tag">AI, GUARDED</span><p>Optional AI coach chat that <b>rephrases the findings — it is never allowed to invent a number</b>. Uses your own API key.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <p class="kicker">Pricing</p>
+      <h2>The debrief is free. The live engineer is Pro.</h2>
+      <p class="section-intro">Free means free — full debrief, unlimited laps, forever. Pro adds the overlay that coaches you while you drive.</p>
+      <div class="plans">
+        <div class="plan free">
+          <p class="name">MindLine Debrief</p>
+          <p class="price">€0 <small>forever</small></p>
+          <p class="tagline">Everything you need between the runs.</p>
+          <ul>
+            <li><span class="mark">✓</span>Full deterministic debrief</li>
+            <li><span class="mark">✓</span>Ranked time losses per corner</li>
+            <li><span class="mark">✓</span>Braking, apex speed, coasting analysis</li>
+            <li><span class="mark">✓</span>Garage 61 CSV · .ibt · ghost .blap import</li>
+            <li><span class="mark">✓</span>Unlimited laps, no account</li>
+          </ul>
+          <a class="btn btn-dl" href="https://github.com/RawLane/mindline/releases/latest/download/MindLine-Debrief-v1.0-win64.zip">Download for Windows</a>
+          <p class="fine">Free version — no email, no signup.</p>
+        </div>
+        <div class="plan pro">
+          <p class="name">MindLine Pro <span class="soon">COMING SOON</span></p>
+          <p class="price">€15 <small>/ month</small></p>
+          <p class="tagline">A race engineer talking to you, live.</p>
+          <ul>
+            <li><span class="mark">+</span>Everything in Debrief</li>
+            <li><span class="mark">+</span>In-sim live overlay — one instruction at a time</li>
+            <li><span class="mark">+</span>Braking-point countdown &amp; live delta</li>
+            <li><span class="mark">+</span>Per-corner verdicts, frozen as you cross the line</li>
+            <li><span class="mark">+</span>Session program built from your debrief</li>
+          </ul>
+          <a class="btn btn-pro" href="https://discord.gg/Ct6hDbZeA" target="_blank" rel="noopener">Join the waitlist on Discord</a>
+          <p class="fine">7-day free trial at launch · cancel anytime · early supporters get a launch discount.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker">Why trust it</p>
+      <h2>Built on one rule: no invented numbers.</h2>
+      <div class="trust">
+        <div class="t">
+          <h3>Local-first</h3>
+          <p>Your telemetry is processed and stored <b>on your PC</b>. No upload, no account, no server reading your laps.</p>
+        </div>
+        <div class="t">
+          <h3>Deterministic engine</h3>
+          <p>Every figure in the debrief is <b>computed from your data</b>. When a reference can't answer (a ghost has no pedal data), MindLine says "unknown" — it never guesses.</p>
+        </div>
+        <div class="t">
+          <h3>Grounded coaching</h3>
+          <p>The advice follows established race-craft — braking points, minimum speed, coasting — <b>the fundamentals coaches actually teach</b>, applied to your numbers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <p class="kicker">FAQ</p>
+      <h2>Fair questions.</h2>
+      <div class="faq">
+        <details>
+          <summary>Windows warns about an "unknown publisher". Why?</summary>
+          <p>MindLine is a new independent app, so Windows SmartScreen hasn't built a reputation for it yet — the warning appears for every young application, not just ours. The download you get here is exactly the build we published, and the app runs fully offline. Code signing is planned as the project grows.</p>
+        </details>
+        <details>
+          <summary>Where does my data go?</summary>
+          <p><b>Nowhere.</b> Laps, references and debriefs live in local files on your machine. The optional AI chat is the only feature that talks to the internet, it uses <b>your own API key</b>, and the debrief is fully usable without it.</p>
+        </details>
+        <details>
+          <summary>What do I need to run it?</summary>
+          <p>Windows 10/11 and iRacing. For comparisons you'll want a reference lap: a Garage&nbsp;61 CSV export, an .ibt file, or an iRacing ghost (.blap).</p>
+        </details>
+        <details>
+          <summary>Is the AI making the numbers up?</summary>
+          <p>No — and that's the core design decision. A deterministic engine computes every number from your telemetry. The AI layer only rephrases those findings and is blocked from adding figures of its own. If the data can't support a claim, you get "unknown", not a guess.</p>
+        </details>
+        <details>
+          <summary>Which sims are supported?</summary>
+          <p>iRacing only, for now. Doing one sim properly beats doing five badly — other sims may follow.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>© 2026 MindLine — built by an independent sim racer.</p>
+    <div class="links">
+      <a href="https://discord.gg/Ct6hDbZeA" target="_blank" rel="noopener">Discord</a>
+      <a href="#">Contact</a>
+      <a href="#">Legal</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
