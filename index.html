@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MindLine — Know where the lap time went | iRacing debrief & live coach</title>
-<meta name="description" content="MindLine compares your iRacing lap to a reference and hands you the corners that cost you the most. Deterministic debrief, free forever. Live overlay coming as Pro.">
+<title>RawLane — Know where the lap time went | iRacing debrief &amp; live coach</title>
+<meta name="description" content="RawLane compares your iRacing lap to a reference and hands you the corners that cost you the most. Deterministic debrief, free forever. Live overlay €15/month.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -87,7 +87,11 @@ h1 .accent{color:var(--throttle)}
 .legend .you i{background:var(--delta)}
 .legend .ref i{background:var(--throttle)}
 .tele svg{display:block;width:100%;height:auto}
-.verdicts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tele-caption{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--slate);
+  margin-top:10px;letter-spacing:.04em;
+}
+.verdicts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .chip{
   font-family:"IBM Plex Mono",monospace;font-size:12px;
   background:var(--carbon-2);border:1px solid var(--line);border-radius:5px;
@@ -152,14 +156,15 @@ h2{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(26px,3vw,34p
 .plan .mark{font-family:"IBM Plex Mono",monospace;margin-right:10px}
 .plan.free .mark{color:var(--throttle)}
 .plan.pro .mark{color:var(--brake)}
-.soon{
-  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;
-  color:var(--brake);border:1px solid rgba(255,77,61,.4);border-radius:4px;
-  padding:3px 8px;margin-left:10px;vertical-align:middle;
-}
 .btn-pro{background:var(--brake);color:#170605}
 .btn-pro:hover{background:#ff6a5c}
 .plan .fine{font-size:13px;color:var(--slate);margin-top:14px}
+.requires{
+  background:var(--carbon-2);border:1px solid var(--line);border-left:3px solid var(--brake);
+  border-radius:6px;padding:16px 18px;margin-top:26px;
+}
+.requires p{font-size:14px;color:var(--slate)}
+.requires b{color:var(--chalk);font-weight:600}
 
 /* trust */
 .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -168,7 +173,7 @@ h2{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(26px,3vw,34p
 .trust p{font-size:15px;color:var(--slate)}
 .trust p b{color:var(--chalk);font-weight:600}
 
-/* faq */
+/* faq + legal */
 .faq{max-width:760px}
 .faq details{border-top:1px solid var(--line);padding:18px 0}
 .faq details:last-child{border-bottom:1px solid var(--line)}
@@ -181,6 +186,11 @@ h2{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(26px,3vw,34p
 .faq details[open] summary::after{content:"–"}
 .faq details p{color:var(--slate);font-size:15px;margin-top:12px;max-width:64ch}
 .faq details p b{color:var(--chalk);font-weight:600}
+.legal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.legal-block h3{font-family:"Archivo",sans-serif;font-size:17px;font-weight:700;margin-bottom:10px}
+.legal-block p{font-size:14.5px;color:var(--slate);margin-bottom:10px;max-width:60ch}
+.legal-block b{color:var(--chalk);font-weight:600}
+.todo{color:var(--brake);font-family:"IBM Plex Mono",monospace;font-size:13px}
 
 /* footer */
 footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
@@ -191,7 +201,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;padding-top:48px;gap:40px}
   .steps,.trust{grid-template-columns:1fr}
-  .feat-grid,.plans{grid-template-columns:1fr}
+  .feat-grid,.plans,.legal-grid{grid-template-columns:1fr}
   .nav-links a:not(.btn){display:none}
 }
 </style>
@@ -200,12 +210,13 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
 
 <div class="wrap">
   <nav class="nav" aria-label="Main">
-    <span class="logo">MIND<b>LINE</b></span>
+    <span class="logo">RAW<b>LANE</b></span>
     <div class="nav-links">
       <a href="#how">How it works</a>
       <a href="#debrief">The debrief</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
+      <a href="#legal">Legal</a>
       <a class="btn btn-dl btn-sm" href="#pricing">Download free</a>
     </div>
   </nav>
@@ -215,10 +226,10 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
   <div>
     <p class="eyebrow">iRacing · debrief &amp; live coach</p>
     <h1>Know where the <span class="accent">lap&nbsp;time</span> went.</h1>
-    <p class="sub">MindLine compares your lap to a reference — your teammate's ghost, a Garage&nbsp;61 export, or your own best — and hands you the corners that cost you the most. <b>Every number is computed from your telemetry. Nothing is invented.</b></p>
+    <p class="sub">RawLane compares your lap to a reference — your teammate's ghost, a Garage&nbsp;61 export, or your own best — and hands you the corners that cost you the most. <b>Every number is computed from your telemetry. Nothing is invented.</b></p>
     <div class="cta-row">
       <a class="btn btn-dl" href="#pricing">Download the debrief — free</a>
-      <a class="btn btn-ghost" href="#pricing">See MindLine Pro</a>
+      <a class="btn btn-ghost" href="#pricing">See the live overlay</a>
     </div>
     <p class="hero-note"><span class="dot">●</span> Windows · iRacing · your laps never leave your PC</p>
   </div>
@@ -252,13 +263,13 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
       <!-- vmin markers -->
       <circle cx="368" cy="148" r="4" fill="#38d07e"/>
       <circle cx="382" cy="170" r="4" fill="#5aa9ff"/>
-      <text x="394" y="186" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8a96a3">Vmin 118 · ref 124</text>
     </svg>
     <div class="verdicts">
-      <span class="chip">T3 · brake <span class="loss">4&nbsp;m late</span> · <span class="loss">−0.18&nbsp;s</span></span>
-      <span class="chip">T7 · coasting <span class="loss">0.6&nbsp;s</span></span>
+      <span class="chip">T3 · brake <span class="loss">late</span></span>
+      <span class="chip">T5 · apex speed <span class="loss">below reference</span></span>
       <span class="chip">T11 · apex speed <span class="gain">on target</span></span>
     </div>
+    <p class="tele-caption">ILLUSTRATION — SHAPE OF A DEBRIEF, NOT A RECORDED LAP.</p>
   </div>
 </header>
 
@@ -272,12 +283,12 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
         <div class="step">
           <span class="n mono">STEP 1</span>
           <h3>Drive your session</h3>
-          <p>Run practice or a race in iRacing as usual. MindLine reads the <b>.ibt telemetry</b> iRacing already records.</p>
+          <p>Run practice or a race in iRacing as usual. RawLane reads the <b>.ibt telemetry</b> iRacing already records.</p>
         </div>
         <div class="step">
           <span class="n mono">STEP 2</span>
-          <h3>Pick a reference</h3>
-          <p>Your teammate's <b>ghost (.blap)</b>, a <b>Garage&nbsp;61 CSV</b>, or your own best lap. You choose who you chase.</p>
+          <h3>Bring a reference</h3>
+          <p>Your teammate's <b>ghost (.blap)</b>, a <b>Garage&nbsp;61 CSV</b>, or your own best lap. You choose who you chase — and you supply the file.</p>
         </div>
         <div class="step">
           <span class="n mono">STEP 3</span>
@@ -292,13 +303,13 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
     <div class="wrap">
       <p class="kicker">The free debrief</p>
       <h2>An engineer's debrief, not a dashboard.</h2>
-      <p class="section-intro">Most tools show you charts and leave the diagnosis to you. MindLine does the diagnosis — then shows the chart that proves it.</p>
+      <p class="section-intro">Most tools show you charts and leave the diagnosis to you. RawLane does the diagnosis — then shows the chart that proves it.</p>
       <div class="feat-grid">
-        <div class="feat"><span class="tag">TOP LOSSES</span><p><b>Ranked time loss per corner</b>, measured by distance against your reference — so you spend the next run where it pays.</p></div>
-        <div class="feat"><span class="tag">BRAKING</span><p><b>Braking point and peak pressure vs reference</b> — earlier, later, harder, softer, in meters and percent.</p></div>
+        <div class="feat"><span class="tag">TOP LOSSES</span><p><b>Ranked time loss per micro-sector</b>, measured by distance against your reference — so you spend the next run where it pays.</p></div>
+        <div class="feat"><span class="tag">BRAKING</span><p><b>Braking point and peak pressure vs reference</b> — earlier, later, harder, softer, in metres and percent.</p></div>
         <div class="feat"><span class="tag">VMIN</span><p><b>Minimum corner speed per turn</b>, stamped with the reference it was compared against.</p></div>
-        <div class="feat"><span class="tag">COASTING</span><p><b>Time off both pedals</b> — the hidden loss most drivers never see — plus brake/throttle overlap.</p></div>
-        <div class="feat"><span class="tag">PLAN</span><p><b>Two or three objectives for the next session</b>, not twenty. The debrief pre-selects them for you.</p></div>
+        <div class="feat"><span class="tag">REPORT</span><p><b>A standalone HTML report</b> you can keep, print to PDF, or send to whoever coaches you.</p></div>
+        <div class="feat"><span class="tag">PROGRESS</span><p><b>Your gap to the reference over time</b>, one point per debrief — the line that tells you whether the work is paying off.</p></div>
         <div class="feat"><span class="tag">AI, GUARDED</span><p>Optional AI coach chat that <b>rephrases the findings — it is never allowed to invent a number</b>. Uses your own API key.</p></div>
       </div>
     </div>
@@ -307,37 +318,40 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
   <section class="section" id="pricing">
     <div class="wrap">
       <p class="kicker">Pricing</p>
-      <h2>The debrief is free. The live engineer is Pro.</h2>
-      <p class="section-intro">Free means free — full debrief, unlimited laps, forever. Pro adds the overlay that coaches you while you drive.</p>
+      <h2>The debrief is free. The live engineer is paid.</h2>
+      <p class="section-intro">Free means free — full debrief, unlimited laps, forever. The subscription adds the overlay that coaches you while you drive.</p>
       <div class="plans">
         <div class="plan free">
-          <p class="name">MindLine Debrief</p>
+          <p class="name">RawLane Debrief</p>
           <p class="price">€0 <small>forever</small></p>
           <p class="tagline">Everything you need between the runs.</p>
           <ul>
             <li><span class="mark">✓</span>Full deterministic debrief</li>
-            <li><span class="mark">✓</span>Ranked time losses per corner</li>
-            <li><span class="mark">✓</span>Braking, apex speed, coasting analysis</li>
+            <li><span class="mark">✓</span>Ranked time losses per micro-sector</li>
+            <li><span class="mark">✓</span>Braking, apex speed, per-corner comparison</li>
             <li><span class="mark">✓</span>Garage 61 CSV · .ibt · ghost .blap import</li>
             <li><span class="mark">✓</span>Unlimited laps, no account</li>
           </ul>
-          <a class="btn btn-dl" href="https://github.com/RawLane/mindline/releases/latest/download/MindLine-Debrief-v1.0-win64.zip">Download for Windows</a>
+          <a class="btn btn-dl" href="https://github.com/RawLane/mindline/releases/latest">Download for Windows</a>
           <p class="fine">Free version — no email, no signup.</p>
         </div>
         <div class="plan pro">
-          <p class="name">MindLine Pro <span class="soon">COMING SOON</span></p>
-          <p class="price">€15 <small>/ month</small></p>
+          <p class="name">RawLane Overlay</p>
+          <p class="price">€15 <small>/ month, VAT included</small></p>
           <p class="tagline">A race engineer talking to you, live.</p>
           <ul>
             <li><span class="mark">+</span>Everything in Debrief</li>
             <li><span class="mark">+</span>In-sim live overlay — one instruction at a time</li>
-            <li><span class="mark">+</span>Braking-point countdown &amp; live delta</li>
+            <li><span class="mark">+</span>Braking point and brake pressure vs reference</li>
             <li><span class="mark">+</span>Per-corner verdicts, frozen as you cross the line</li>
             <li><span class="mark">+</span>Session program built from your debrief</li>
           </ul>
-          <a class="btn btn-pro" href="https://discord.gg/Ct6hDbZeA" target="_blank" rel="noopener">Join the waitlist on Discord</a>
-          <p class="fine">7-day free trial at launch · cancel anytime · early supporters get a launch discount.</p>
+          <a class="btn btn-pro" href="PADDLE_CHECKOUT_URL">Subscribe</a>
+          <p class="fine">7-day free trial inside the app, no card required · cancel anytime · sold by Paddle.com Market Ltd.</p>
         </div>
+      </div>
+      <div class="requires">
+        <p><b>Before you subscribe.</b> The overlay runs on top of the free RawLane debrief app, which you install first — it is not a standalone product. It needs a reference lap that <b>you supply</b> (Garage 61 export, .ibt or .blap): RawLane ships with none. Windows 10/11 and an active iRacing membership are required. iRacing must run in windowed or borderless mode for the overlay to be visible.</p>
       </div>
     </div>
   </section>
@@ -353,11 +367,11 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
         </div>
         <div class="t">
           <h3>Deterministic engine</h3>
-          <p>Every figure in the debrief is <b>computed from your data</b>. When a reference can't answer (a ghost has no pedal data), MindLine says "unknown" — it never guesses.</p>
+          <p>Every figure in the debrief is <b>computed from your data</b>. When a reference can't answer — a ghost carries no pedal data — RawLane says "unknown" instead of guessing.</p>
         </div>
         <div class="t">
           <h3>Grounded coaching</h3>
-          <p>The advice follows established race-craft — braking points, minimum speed, coasting — <b>the fundamentals coaches actually teach</b>, applied to your numbers.</p>
+          <p>The advice follows established race-craft — braking points, minimum speed, throttle application — <b>the fundamentals coaches actually teach</b>, applied to your numbers.</p>
         </div>
       </div>
     </div>
@@ -370,7 +384,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
       <div class="faq">
         <details>
           <summary>Windows warns about an "unknown publisher". Why?</summary>
-          <p>MindLine is a new independent app, so Windows SmartScreen hasn't built a reputation for it yet — the warning appears for every young application, not just ours. The download you get here is exactly the build we published, and the app runs fully offline. Code signing is planned as the project grows.</p>
+          <p>RawLane is a new independent app, so Windows SmartScreen hasn't built a reputation for it yet — the warning appears for every young application, not just ours. The download you get here is exactly the build we published, and the app runs fully offline. Code signing is planned as the project grows.</p>
         </details>
         <details>
           <summary>Where does my data go?</summary>
@@ -378,7 +392,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
         </details>
         <details>
           <summary>What do I need to run it?</summary>
-          <p>Windows 10/11 and iRacing. For comparisons you'll want a reference lap: a Garage&nbsp;61 CSV export, an .ibt file, or an iRacing ghost (.blap).</p>
+          <p>Windows 10/11 and iRacing. For comparisons you need a reference lap that you supply yourself: a Garage&nbsp;61 CSV export, an .ibt file, or an iRacing ghost (.blap). RawLane does not distribute reference laps.</p>
         </details>
         <details>
           <summary>Is the AI making the numbers up?</summary>
@@ -388,6 +402,42 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
           <summary>Which sims are supported?</summary>
           <p>iRacing only, for now. Doing one sim properly beats doing five badly — other sims may follow.</p>
         </details>
+        <details>
+          <summary>How do I cancel?</summary>
+          <p>From the link in your purchase receipt, or by emailing us. The subscription stops at the end of the paid month; the free debrief keeps working forever.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="legal">
+    <div class="wrap">
+      <p class="kicker">Legal</p>
+      <h2>Who you are buying from.</h2>
+      <div class="legal-grid">
+        <div class="legal-block">
+          <h3>Seller</h3>
+          <p><span class="todo">[TO COMPLETE — legal name, registered address, SIRET/VAT number]</span></p>
+          <p>Contact: <span class="todo">[TO COMPLETE — support email address]</span></p>
+          <p>Orders are processed by <b>Paddle.com Market Ltd</b>, which acts as the merchant of record and issues your invoice.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Refunds and withdrawal</h3>
+          <p>The overlay subscription includes a <b>7-day free trial inside the app</b>, before any payment. EU customers keep their statutory 14-day right of withdrawal on digital services, unless they expressly waive it to obtain immediate access.</p>
+          <p>Refund requests: <span class="todo">[TO COMPLETE — support email address]</span></p>
+        </div>
+        <div class="legal-block">
+          <h3>Privacy</h3>
+          <p>RawLane stores your telemetry, references and debriefs <b>locally on your machine</b>. No lap data is transmitted to us — we operate no server that receives it.</p>
+          <p>If you enable the optional AI coach, the debrief figures are sent to the AI provider <b>using your own API key</b>, under your own agreement with that provider.</p>
+          <p>Payment and billing data are handled by Paddle; we never see your card details.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Terms</h3>
+          <p>RawLane is an independent product. It is <b>not affiliated with, endorsed by, or sponsored by iRacing.com Motorsport Simulations</b>. iRacing is a trademark of its respective owner.</p>
+          <p>The software is provided as is. It reads telemetry and displays information; it never sends input to the car and modifies no game file.</p>
+          <p>Full terms: <span class="todo">[TO COMPLETE — link to a terms page]</span></p>
+        </div>
       </div>
     </div>
   </section>
@@ -395,11 +445,11 @@ footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
 
 <footer>
   <div class="wrap foot">
-    <p>© 2026 MindLine — built by an independent sim racer.</p>
+    <p>© 2026 RawLane — built by an independent sim racer.</p>
     <div class="links">
       <a href="https://discord.gg/Ct6hDbZeA" target="_blank" rel="noopener">Discord</a>
-      <a href="#">Contact</a>
-      <a href="#">Legal</a>
+      <a href="#legal">Legal</a>
+      <a href="https://github.com/RawLane/mindline" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </footer>
